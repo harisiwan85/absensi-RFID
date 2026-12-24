@@ -50,31 +50,45 @@ Aplikasi mendukung **dua mode penyimpanan**: **MySQL/MariaDB** untuk multi-user 
 
 ## Tangkapan Layar
 
-### Kiosk Absensi
+Semua screenshot diambil langsung dari aplikasi native (bukan mockup). Tampilan **terang (light)** menjadi tema default, dan tersedia juga tema **gelap (dark)**.
 
-| Kiosk siap scan | Hasil scan masuk | Tema gelap |
+### Tema Terang (Light)
+
+#### Kiosk Absensi
+
+| Kiosk siap scan | Hasil scan masuk |
+| --- | --- |
+| ![Kiosk](docs/screenshots/kiosk.png) | ![Hasil scan](docs/screenshots/kiosk-result.png) |
+
+#### Panel Admin
+
+| Login Admin | Dashboard |
+| --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+| Data Siswa | Data Guru |
+| --- | --- |
+| ![Data Siswa](docs/screenshots/data-siswa.png) | ![Data Guru](docs/screenshots/data-guru.png) |
+
+| Rekap Absensi | Laporan |
+| --- | --- |
+| ![Rekap Absensi](docs/screenshots/rekap-absensi.png) | ![Laporan](docs/screenshots/laporan.png) |
+
+#### Pengaturan
+
+| Tampilan | Database | Absensi |
 | --- | --- | --- |
-| ![Kiosk](docs/screenshots/kiosk.png) | ![Hasil scan](docs/screenshots/kiosk-result.png) | ![Kiosk gelap](docs/screenshots/kiosk-dark.png) |
+| ![Pengaturan Tampilan](docs/screenshots/pengaturan-tampilan.png) | ![Pengaturan Database](docs/screenshots/pengaturan-database.png) | ![Pengaturan Absensi](docs/screenshots/pengaturan-absensi.png) |
 
-### Panel Admin
-
-| Dashboard | Dashboard (gelap) |
-| --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Dashboard gelap](docs/screenshots/dashboard-dark.png) |
-
-| Data Siswa | Rekap Absensi |
-| --- | --- |
-| ![Data Siswa](docs/screenshots/data-siswa.png) | ![Rekap Absensi](docs/screenshots/rekap-absensi.png) |
-
-| Laporan | Login Admin |
-| --- | --- |
-| ![Laporan](docs/screenshots/laporan.png) | ![Login](docs/screenshots/login.png) |
-
-### Pengaturan
-
-| Tampilan | Database | Data & Reset |
+| Sekolah | Akun | Data & Reset |
 | --- | --- | --- |
-| ![Pengaturan Tampilan](docs/screenshots/pengaturan-tampilan.png) | ![Pengaturan Database](docs/screenshots/pengaturan-database.png) | ![Pengaturan Data](docs/screenshots/pengaturan-data.png) |
+| ![Pengaturan Sekolah](docs/screenshots/pengaturan-sekolah.png) | ![Pengaturan Akun](docs/screenshots/pengaturan-akun.png) | ![Pengaturan Data](docs/screenshots/pengaturan-data.png) |
+
+### Tema Gelap (Dark)
+
+| Kiosk Absensi | Dashboard | Login Admin |
+| --- | --- | --- |
+| ![Kiosk gelap](docs/screenshots/kiosk-dark.png) | ![Dashboard gelap](docs/screenshots/dashboard-dark.png) | ![Login gelap](docs/screenshots/login-dark.png) |
 
 ## Teknologi
 
