@@ -49,6 +49,38 @@ std::string normalizeHHMM(const std::string& s) {
     return t;
 }
 
+bool isHexString(const std::string& s) {
+    if (s.empty()) return false;
+    for (unsigned char c : s) {
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
+    }
+    return true;
+}
+
+bool parseAdminSheet(const std::vector<XlsxSheet>& sheets, std::string& user, std::string& salt, std::string& hash, int& iterations) {
+    user.clear();
+    salt.clear();
+    hash.clear();
+    iterations = 0;
+    for (const auto& s : sheets) {
+        std::string n = util::toLower(util::trim(s.name));
+        if (n != "admin" && n != "login") continue;
+        for (size_t i = 1; i < s.rows.size(); ++i) {
+            if (s.rows[i].size() < 2) continue;
+            std::string k = util::toLower(util::trim(s.rows[i][0]));
+            std::string v = util::trim(s.rows[i][1]);
+            if (k == "username" || k == "user" || k == "admin") user = v;
+            else if (k == "hash" || k == "passwordhash" || k == "password_hash" || k == "hashpassword" || k.rfind("password hash", 0) == 0) hash = v;
+            else if (k == "salt") salt = v;
+            else if (k == "iterations" || k == "iteration") {
+                try { iterations = std::stoi(v); } catch (...) { iterations = 0; }
+            }
+        }
+    }
+    if (user.empty() || salt.empty() || hash.size() != 64 || !isHexString(hash) || iterations <= 0 || iterations > 1000000) return false;
+    return true;
+}
+
 }  // namespace
 
 App::App(std::string base_dir) : base_dir_(std::move(base_dir)) {}
@@ -1286,6 +1318,17 @@ bool App::restoreBackup(const std::string& file_path, std::string& err) {
         err = "Gagal memulihkan data: " + e;
         logger_.error(err);
         return false;
+    }
+    std::string au, as, ah;
+    int ai = 0;
+    if (parseAdminSheet(sheets, au, as, ah, ai)) {
+        config_.admin_user = au;
+        config_.admin_salt = as;
+        config_.admin_hash = ah;
+        config_.admin_iterations = ai;
+        saveConfig();
+        storage_->writeAdmin(config_.admin_user, config_.admin_salt, config_.admin_hash, config_.admin_iterations);
+        logger_.ok("Akun admin dipulihkan dari sheet Admin backup");
     }
     bumpVersion();
     logger_.ok("Backup dipulihkan: " + std::to_string(persons.size()) + " pengguna, " + std::to_string(att.size()) + " absensi");

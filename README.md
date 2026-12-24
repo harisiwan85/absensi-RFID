@@ -163,7 +163,7 @@ flowchart TD
 │   ├── file_dialog.*        # Dialog buka/simpan file native
 │   ├── util.*               # String, tanggal, CSV, hash, PBKDF2, file
 │   ├── logger.*             # Logger aplikasi
-│   ├── selftest.cpp         # 83 pengujian backend
+│   ├── selftest.cpp         # 88 pengujian backend
 │   ├── ui.hpp               # State & deklarasi UI
 │   ├── ui_core.cpp          # Tema, font, ikon vektor, widget
 │   ├── ui_pages.cpp         # Login, sidebar, dashboard, laporan
@@ -299,13 +299,13 @@ File: `data/absensi.xlsx`. Sheet yang digunakan:
 
 - **Mode MySQL**: `data/config.json` — field `admin_user`, `admin_salt`, `admin_hash`, `admin_iterations`. Password asli tidak pernah disimpan.
 - **Mode Excel**: sheet **Admin** di `data/absensi.xlsx`. Saat aplikasi dibuka dalam mode Excel, sheet Admin dibaca dan disinkronkan ke `data/config.json`; perubahan dari **Pengaturan → Akun** langsung ditulis kembali ke sheet Admin.
-- **Backup Excel** menyertakan sheet **Admin**.
+- **Backup Excel** menyertakan sheet **Admin**; saat restore, akun admin dari sheet Admin backup ikut dipulihkan jika tersedia.
 - Verifikasi password memakai **PBKDF2-HMAC-SHA256** dengan perbandingan constant-time.
 
 ### Backup, Restore & Migrasi
 
 - **Backup Excel**: **Pengaturan → Data & Reset → Unduh Backup Excel** (sheet Siswa, Guru, Absensi, Info, Admin).
-- **Restore**: **Pulihkan dari Backup** — mengganti seluruh data pada database aktif.
+- **Restore**: **Pulihkan dari Backup** — mengganti seluruh data pada database aktif dan memulihkan akun admin dari sheet **Admin** backup jika tersedia.
 - **Migrasi Excel ↔ MySQL**: **Pengaturan → Database** — menyalin seluruh siswa, guru, dan absensi ke tujuan; opsi “Salin data dari database aktif ke database tujuan” tersedia.
 - **Reset Demo**: membuat ulang 12 siswa, 4 guru, dan riwayat absensi demo.
 - **Hapus Semua Absensi**: menghapus riwayat absensi tanpa menghapus data siswa/guru.
@@ -421,7 +421,7 @@ Contoh:
 ./absensi_rfid.exe --selftest
 ```
 
-Selftest mencakup **83 pengujian backend**:
+Selftest mencakup **88 pengujian backend**:
 
 - SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 (vektor uji RFC)
 - Base64, normalisasi UID RFID, validasi tanggal/waktu, aritmetika tanggal
@@ -433,6 +433,7 @@ Selftest mencakup **83 pengujian backend**:
 - Export/import/backup/restore
 - Migrasi Excel ↔ MySQL (database uji `absensi_rfid_cpp_selftest`)
 - Mode awal kiosk & perubahan akun admin (termasuk sinkronisasi sheet Admin)
+- Restore backup yang memulihkan akun admin dari sheet Admin
 
 ## Build & Rilis
 

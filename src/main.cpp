@@ -314,7 +314,7 @@ int main(int argc, char** argv) {
     }
     if (!themeArg.empty() && (themeArg == "light" || themeArg == "dark")) {
         app.config().theme = themeArg;
-        app.saveConfig();
+        if (!g_screenshotMode) app.saveConfig();
     }
     if (resetDemoArg) {
         std::string e;

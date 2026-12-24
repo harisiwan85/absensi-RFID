@@ -245,6 +245,13 @@ int runSelfTest() {
             int ai = 0;
             check(exCheck->init(err) && exCheck->readAdmin(au, as, ah, ai) && au == "admin" && ah == app.config().admin_hash && ai == app.config().admin_iterations,
                   "Perubahan akun admin tersimpan ke sheet Admin Excel");
+            std::string adminBackup = (tmp / "backup-admin.xlsx").string();
+            check(app.exportBackup(adminBackup, err), "Export backup dengan akun admin", err);
+            check(app.updateAccount("rahasia123", "admin", "passwordbaru456", err), "Ubah password lagi sebelum restore", err);
+            check(app.restoreBackup(adminBackup, err), "Restore backup termasuk akun admin", err);
+            std::string lerr3;
+            check(!app.login("admin", "passwordbaru456", lerr3), "Password sebelum restore tidak berlaku");
+            check(app.login("admin", "rahasia123", lerr3), "Password admin kembali sesuai backup");
         }
     }
 
