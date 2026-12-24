@@ -24,6 +24,7 @@ struct Config {
     std::string school_npsn = "20123456";
     std::string school_address = "Jl. Pendidikan No. 1, Nusantara";
     std::string headmaster = "Drs. H. Bambang Sutrisno, M.Pd.";
+    std::string school_logo;
     std::string academic_year = "2026/2027";
     std::string semester = "Ganjil";
 
@@ -154,6 +155,9 @@ public:
                                   const std::string& semester, const std::string& reader_mode, const std::string& serial_port,
                                   int serial_baud, std::string& err);
     bool updateSchoolSettings(const std::string& name, const std::string& npsn, const std::string& address, const std::string& headmaster, std::string& err);
+    std::string importSchoolLogo(const std::string& source_path, std::string& err);
+    void setSchoolLogo(const std::string& rel_path);
+    void deleteSchoolLogo(const std::string& rel_path);
     bool testDatabase(const MySqlConfig& cfg, MySqlTestResult& result, std::string& err);
     bool switchDatabase(const std::string& type, const MySqlConfig& cfg, bool migrate, std::string& err);
 

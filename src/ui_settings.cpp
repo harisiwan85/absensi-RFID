@@ -44,7 +44,7 @@ void UI::renderSettings(ImVec2 pos, ImVec2 size) {
     if (st_.settings_tab == 0) contentH = 580.0f;
     else if (st_.settings_tab == 1) contentH = 540.0f;
     else if (st_.settings_tab == 2) contentH = 450.0f;
-    else if (st_.settings_tab == 3) contentH = 360.0f;
+    else if (st_.settings_tab == 3) contentH = 500.0f;
     else if (st_.settings_tab == 4) contentH = 540.0f;
     else contentH = 560.0f;
     drawCard(dl, ImVec2(pos.x, cardY), ImVec2(W, contentH), 14.0f);
@@ -348,6 +348,42 @@ void UI::renderSettings(ImVec2 pos, ImVec2 size) {
         drawText(dl, font_bold_, ImVec2(cx, y), th_.text, "Identitas Sekolah");
         drawText(dl, font_body_sm_, ImVec2(cx, y + 32.0f), th_.textMuted, "Digunakan pada footer, laporan, dan file export.");
         y += 68.0f;
+        {
+            ImVec2 logoP(cx, y), logoP2(cx + 96.0f, y + 96.0f);
+            drawCard(dl, logoP, ImVec2(96.0f, 96.0f), 14.0f, false, th_.cardAlt, th_.border);
+            ImTextureID logoTex = texture(app_.config().school_logo);
+            if (logoTex) {
+                dl->AddImageRounded(logoTex, ImVec2(logoP.x + 4.0f, logoP.y + 4.0f), ImVec2(logoP.x + 92.0f, logoP.y + 92.0f), ImVec2(0, 0), ImVec2(1, 1),
+                                    IM_COL32_WHITE, 11.0f);
+            } else {
+                drawIcon(dl, Icon::School, ImVec2(logoP.x + 48.0f, logoP.y + 48.0f), 42.0f, th_.textFaint, 2.0f);
+            }
+            float lx = cx + 116.0f;
+            drawText(dl, font_semibold_, ImVec2(lx, y + 4.0f), th_.text, "Logo Sekolah");
+            drawText(dl, font_body_sm_, ImVec2(lx, y + 32.0f), th_.textMuted, "Tampil di header kiosk. Format JPG, PNG, atau BMP (maks. 5 MB).");
+            ImGui::SetCursorScreenPos(ImVec2(lx, y + 58.0f));
+            if (uiButton("Upload Logo", ImVec2(140.0f, 36.0f), BtnStyle::Primary, Icon::Upload)) {
+                std::string path;
+                if (openFileDialog("Pilih logo sekolah", "Gambar (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp|", path)) {
+                    std::string err;
+                    std::string rel = app_.importSchoolLogo(path, err);
+                    if (!rel.empty()) {
+                        std::string old = app_.config().school_logo;
+                        app_.setSchoolLogo(rel);
+                        if (!old.empty()) app_.deleteSchoolLogo(old);
+                        toast("Logo sekolah diperbarui", 1);
+                    } else toast(err, 3);
+                }
+            }
+            ImGui::SetCursorScreenPos(ImVec2(lx + 150.0f, y + 58.0f));
+            if (uiButton("Hapus Logo", ImVec2(130.0f, 36.0f), BtnStyle::Secondary, Icon::Trash, app_.config().school_logo.empty())) {
+                std::string old = app_.config().school_logo;
+                app_.setSchoolLogo("");
+                app_.deleteSchoolLogo(old);
+                toast("Logo sekolah dihapus", 1);
+            }
+            y += 116.0f;
+        }
         ImGui::SetCursorScreenPos(ImVec2(cx, y));
         uiInput("Nama Sekolah", "Nama sekolah", st_.set_school_name, sizeof(st_.set_school_name), 430.0f);
         ImGui::SetCursorScreenPos(ImVec2(cx + 444.0f, y));

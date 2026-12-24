@@ -216,9 +216,18 @@ void UI::renderCapture() {
     }
     float logoSize = std::min(76.0f, headerH - 32.0f);
     ImVec2 logoPos(28.0f, (headerH - logoSize) * 0.5f);
-    dl->AddRectFilled(logoPos, ImVec2(logoPos.x + logoSize, logoPos.y + logoSize), th_.accent, 16.0f);
-    dl->AddRect(logoPos, ImVec2(logoPos.x + logoSize, logoPos.y + logoSize), withAlpha(white, 70), 16.0f, 0, 1.5f);
-    drawIcon(dl, Icon::School, ImVec2(logoPos.x + logoSize * 0.5f, logoPos.y + logoSize * 0.5f), logoSize * 0.52f, white, 2.0f);
+    ImVec2 logoEnd(logoPos.x + logoSize, logoPos.y + logoSize);
+    ImTextureID logoTex = texture(cfg.school_logo);
+    if (logoTex) {
+        dl->AddRectFilled(logoPos, logoEnd, white, 16.0f);
+        dl->AddImageRounded(logoTex, ImVec2(logoPos.x + 4.0f, logoPos.y + 4.0f), ImVec2(logoEnd.x - 4.0f, logoEnd.y - 4.0f), ImVec2(0, 0), ImVec2(1, 1),
+                            IM_COL32_WHITE, 12.0f);
+        dl->AddRect(logoPos, logoEnd, withAlpha(white, 70), 16.0f, 0, 1.5f);
+    } else {
+        dl->AddRectFilled(logoPos, logoEnd, th_.accent, 16.0f);
+        dl->AddRect(logoPos, logoEnd, withAlpha(white, 70), 16.0f, 0, 1.5f);
+        drawIcon(dl, Icon::School, ImVec2(logoPos.x + logoSize * 0.5f, logoPos.y + logoSize * 0.5f), logoSize * 0.52f, white, 2.0f);
+    }
 
     float tx = logoPos.x + logoSize + 18.0f;
     float rightReserve = 330.0f;

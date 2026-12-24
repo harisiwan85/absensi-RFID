@@ -41,8 +41,8 @@ Aplikasi mendukung **dua mode penyimpanan**: **MySQL/MariaDB** untuk multi-user 
 - **Data Siswa & Data Guru** — CRUD lengkap, foto profil, kartu RFID, pencarian, filter status/kelas, paginasi, import/export Excel (`.xlsx`) dan CSV.
 - **Rekap Absensi** — filter tanggal, tipe, status, pencarian; ringkasan hadir/terlambat/izin/sakit/alpa; absensi manual; catat pulang; edit/hapus; export Excel/CSV.
 - **Laporan** — analisis per periode, tren harian, rekap per kelas, rekap per tipe, sorotan siswa paling rajin/terlambat, export Excel/CSV.
-- **Kiosk RFID** — layar penuh dengan header sekolah, kartu profil siswa/guru, detail & status absensi, daftar **5 absen terakhir**, serta bar tanggal & jam. Pembacaan RFID berjalan otomatis tanpa form input dan tanpa panel simulasi/statistik.
-- **Pengaturan lengkap** — tema terang/gelap, 5 warna aksen, suara beep, panel log, mode layar penuh kiosk, mode awal kiosk, database Excel/MySQL + uji koneksi + migrasi data, aturan jam masuk/terlambat/jeda pulang, mode reader keyboard wedge/serial COM, identitas sekolah, akun admin, backup/restore Excel, hapus absensi, reset data demo, bersihkan log.
+- **Kiosk RFID** — layar penuh dengan header sekolah (logo sekolah yang dapat diunggah, nama, alamat, NPSN, kepala sekolah), kartu profil siswa/guru, detail & status absensi, daftar **5 absen terakhir**, serta bar tanggal & jam. Pembacaan RFID berjalan otomatis tanpa form input dan tanpa panel simulasi/statistik.
+- **Pengaturan lengkap** — tema terang/gelap, 5 warna aksen, suara beep, panel log, mode layar penuh kiosk, mode awal kiosk, database Excel/MySQL + uji koneksi + migrasi data, aturan jam masuk/terlambat/jeda pulang, mode reader keyboard wedge/serial COM, identitas sekolah + **upload logo sekolah**, akun admin, backup/restore Excel, hapus absensi, reset data demo, bersihkan log.
 - **Penyimpanan ganda** — Excel Workbook (`data/absensi.xlsx`) atau MySQL/MariaDB (`absensi_rfid_cpp`).
 - **Log aktivitas** — panel log di sisi kanan aplikasi dan file `data/app.log`.
 - **Tanpa jendela console** — executable dibangun dengan subsystem Windows GUI; double-click langsung membuka aplikasi.
@@ -163,7 +163,7 @@ flowchart TD
 │   ├── file_dialog.*        # Dialog buka/simpan file native
 │   ├── util.*               # String, tanggal, CSV, hash, PBKDF2, file
 │   ├── logger.*             # Logger aplikasi
-│   ├── selftest.cpp         # 88 pengujian backend
+│   ├── selftest.cpp         # 91 pengujian backend
 │   ├── ui.hpp               # State & deklarasi UI
 │   ├── ui_core.cpp          # Tema, font, ikon vektor, widget
 │   ├── ui_pages.cpp         # Login, sidebar, dashboard, laporan
@@ -232,6 +232,7 @@ Variabel yang didukung: `ZIG`, `MYSQL_ROOT`, `MYSQL_INC`, `MYSQL_LIB`, `MYSQL_LI
   - Jika **Ingat saya** aktif → langsung masuk panel admin.
   - Jika tidak aktif → halaman login admin.
 - **Tanpa form input**: kiosk langsung siap membaca UID dari reader RFID (keyboard wedge maupun serial COM).
+- **Logo sekolah**: unggah lewat **Pengaturan → Sekolah → Upload Logo** (JPG/PNG/BMP, maks. 5 MB); logo tampil di header kiosk dan dapat dihapus kapan saja.
 - **Keluar / ESC**: keluar dari kiosk menuju halaman login.
 - **Toggle**: **Pengaturan → Tampilan → “Mulai aplikasi di mode kiosk (tanpa login admin)”**.
 - **CLI override**:
@@ -382,6 +383,7 @@ File: `data/config.json` (dibuat otomatis; jangan dibagikan karena berisi hash/s
 | `reader_mode` | `keyboard` | `keyboard` atau `serial` |
 | `serial_port` / `serial_baud` | `COM3` / `9600` | Konfigurasi serial |
 | `school_name`, `school_npsn`, `school_address`, `headmaster` | — | Identitas sekolah |
+| `school_logo` | kosong | Path relatif logo sekolah di `data/uploads/logos/` (diatur lewat **Pengaturan → Sekolah → Upload Logo**) |
 | `academic_year` / `semester` | `2026/2027` / `Ganjil` | Tahun ajaran & semester |
 
 ## Opsi CLI
@@ -421,7 +423,7 @@ Contoh:
 ./absensi_rfid.exe --selftest
 ```
 
-Selftest mencakup **88 pengujian backend**:
+Selftest mencakup **91 pengujian backend**:
 
 - SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 (vektor uji RFC)
 - Base64, normalisasi UID RFID, validasi tanggal/waktu, aritmetika tanggal
@@ -434,6 +436,7 @@ Selftest mencakup **88 pengujian backend**:
 - Migrasi Excel ↔ MySQL (database uji `absensi_rfid_cpp_selftest`)
 - Mode awal kiosk & perubahan akun admin (termasuk sinkronisasi sheet Admin)
 - Restore backup yang memulihkan akun admin dari sheet Admin
+- Upload, simpan, dan hapus logo sekolah
 
 ## Build & Rilis
 

@@ -129,6 +129,17 @@ int runSelfTest() {
             check(!app.config().start_in_kiosk, "Ubah mode awal ke login/admin");
             app.setStartInKiosk(true);
             check(app.config().admin_user == "admin", "Akun admin default dibuat");
+            std::string logoPath = (tmp / "logo.bmp").string();
+            std::string bmp(128, '\0');
+            bmp[0] = 'B'; bmp[1] = 'M';
+            util::writeFile(logoPath, bmp);
+            std::string logoRel = app.importSchoolLogo(logoPath, err);
+            check(!logoRel.empty() && util::startsWith(logoRel, "logos/"), "Upload logo sekolah", err);
+            app.setSchoolLogo(logoRel);
+            check(app.config().school_logo == logoRel, "Logo sekolah tersimpan di config");
+            app.deleteSchoolLogo(logoRel);
+            check(!fs::exists(app.uploadsDir() + "/" + logoRel), "Hapus file logo sekolah");
+            app.setSchoolLogo("");
             std::string lerr;
             check(!app.login("admin", "salah", lerr), "Login password salah ditolak");
             check(app.login("admin", "admin123", lerr), "Login admin/admin123 berhasil", lerr);

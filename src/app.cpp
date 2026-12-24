@@ -130,6 +130,7 @@ bool App::loadConfig(std::string& err) {
     config_.school_npsn = j.value("school_npsn", config_.school_npsn);
     config_.school_address = j.value("school_address", config_.school_address);
     config_.headmaster = j.value("headmaster", config_.headmaster);
+    config_.school_logo = j.value("school_logo", config_.school_logo);
     config_.academic_year = j.value("academic_year", config_.academic_year);
     config_.semester = j.value("semester", config_.semester);
     config_.entry_time = j.value("entry_time", config_.entry_time);
@@ -169,6 +170,7 @@ void App::saveConfig() {
     j["school_npsn"] = config_.school_npsn;
     j["school_address"] = config_.school_address;
     j["headmaster"] = config_.headmaster;
+    j["school_logo"] = config_.school_logo;
     j["academic_year"] = config_.academic_year;
     j["semester"] = config_.semester;
     j["entry_time"] = config_.entry_time;
@@ -196,6 +198,7 @@ bool App::init(std::string& err) {
     config_path_ = data_dir_ + "/config.json";
     util::ensureDir(data_dir_);
     util::ensureDir(uploads_dir_ + "/photos");
+    util::ensureDir(uploads_dir_ + "/logos");
     util::ensureDir(data_dir_ + "/exports");
     logger_.init(data_dir_ + "/app.log");
     logger_.info("Aplikasi dimulai (AbsenRFID v" + version() + ")");
@@ -382,6 +385,45 @@ bool App::updateSchoolSettings(const std::string& name, const std::string& npsn,
     saveConfig();
     logger_.ok("Identitas sekolah diperbarui: " + config_.school_name);
     return true;
+}
+
+std::string App::importSchoolLogo(const std::string& source_path, std::string& err) {
+    err.clear();
+    std::string ext = util::lowerExt(source_path);
+    if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp") {
+        err = "Format logo harus JPG, PNG, atau BMP";
+        return "";
+    }
+    std::error_code ec;
+    auto sz = fs::file_size(source_path, ec);
+    if (ec) { err = "File logo tidak ditemukan"; return ""; }
+    if (sz > 5 * 1024 * 1024) { err = "Ukuran logo maksimal 5 MB"; return ""; }
+    std::string bytes;
+    if (!util::readFile(source_path, bytes) || bytes.size() < 4) { err = "Gagal membaca file logo"; return ""; }
+    unsigned char b0 = static_cast<unsigned char>(bytes[0]), b1 = static_cast<unsigned char>(bytes[1]);
+    bool okMagic = (b0 == 0xFF && b1 == 0xD8) || (b0 == 0x89 && b1 == 0x50) || (b0 == 0x42 && b1 == 0x4D);
+    if (!okMagic) { err = "File bukan gambar JPG/PNG/BMP yang valid"; return ""; }
+    std::string name = util::randomHex(8) + ext;
+    std::string rel = "logos/" + name;
+    std::string dest = uploads_dir_ + "/" + rel;
+    util::ensureDir(uploads_dir_ + "/logos");
+    fs::copy_file(source_path, dest, fs::copy_options::overwrite_existing, ec);
+    if (ec) { err = "Gagal menyalin logo: " + ec.message(); return ""; }
+    logger_.ok("Logo sekolah diunggah: " + name);
+    return rel;
+}
+
+void App::setSchoolLogo(const std::string& rel_path) {
+    std::lock_guard<std::recursive_mutex> lk(mtx_);
+    config_.school_logo = rel_path;
+    saveConfig();
+    logger_.ok(rel_path.empty() ? "Logo sekolah dihapus" : "Logo sekolah diperbarui");
+}
+
+void App::deleteSchoolLogo(const std::string& rel_path) {
+    if (!util::startsWith(rel_path, "logos/")) return;
+    std::error_code ec;
+    fs::remove(uploads_dir_ + "/" + rel_path, ec);
 }
 
 bool App::testDatabase(const MySqlConfig& cfg, MySqlTestResult& result, std::string& err) {
