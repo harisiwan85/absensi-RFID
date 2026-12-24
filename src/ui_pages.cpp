@@ -27,7 +27,11 @@ void UI::render() {
 }
 
 void UI::setView(View v) {
-    if (st_.view == View::Capture && v != View::Capture) stopSerial();
+    if (st_.view == View::Capture && v != View::Capture) {
+        stopSerial();
+        st_.cap_wedge.clear();
+        st_.cap_wedge_time = 0.0;
+    }
     st_.view = v;
     if (v == View::Login) {
         st_.logged_in = false;
@@ -47,6 +51,8 @@ void UI::setView(View v) {
     } else if (v == View::Capture) {
         st_.cap_uid[0] = 0;
         st_.cap_focus = true;
+        st_.cap_wedge.clear();
+        st_.cap_wedge_time = 0.0;
         st_.cap_has_result = false;
         st_.cap_tab = 0;
         st_.capture_loaded = false;
@@ -312,7 +318,7 @@ void UI::renderLogin() {
         applyTheme();
     }
 
-    float cardW = 430.0f, cardH = 630.0f;
+    float cardW = 430.0f, cardH = 520.0f;
     float cx = leftW + (W - leftW - cardW) * 0.5f;
     float cy = (H - cardH) * 0.5f;
     drawCard(dl, ImVec2(cx, cy), ImVec2(cardW, cardH), 18.0f);
@@ -366,14 +372,6 @@ void UI::renderLogin() {
     y += 54.0f;
     ImGui::SetCursorScreenPos(ImVec2(ix, y));
     if (uiButton("Buka Kiosk Absensi", ImVec2(iw, 40.0f), BtnStyle::Secondary, Icon::Scan)) openCapture();
-    y += 54.0f;
-
-    ImVec2 hp(ix, y), hp2(ix + iw, y + 78.0f);
-    dl->AddRectFilled(hp, hp2, th_.cardAlt, 12.0f);
-    dl->AddRect(hp, hp2, th_.border, 12.0f, 0, 1.0f);
-    drawText(dl, font_semibold_sm_, ImVec2(ix + 14.0f, y + 8.0f), th_.text, "Akun demo");
-    drawText(dl, font_mono_, ImVec2(ix + 14.0f, y + 30.0f), th_.textMuted, "admin  /  admin123");
-    drawText(dl, font_body_sm_, ImVec2(ix + 14.0f, y + 52.0f), th_.textFaint, "Ubah password di Pengaturan setelah masuk.");
     drawText(dl, font_body_sm_, ImVec2(cx + 34.0f, cy + cardH - 26.0f), th_.textFaint, "Data tersimpan lokal di komputer Anda.");
 }
 

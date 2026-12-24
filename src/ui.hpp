@@ -190,6 +190,8 @@ struct UIState {
     bool capture_loaded = false;
     char cap_uid[64] = "";
     bool cap_focus = true;
+    std::string cap_wedge;
+    double cap_wedge_time = 0.0;
     bool cap_has_result = false;
     ScanResult cap_result;
     double cap_result_time = 0.0;
@@ -229,6 +231,7 @@ public:
     void setSettingsTab(int tab) { st_.settings_tab = tab; st_.settings_initialized = false; }
     void triggerScan(const std::string& uid, const std::string& mode = "", const std::string& source = "simulasi");
     void handleSerialMessage(const std::string& uid);
+    void handleWedgeChar(wchar_t ch);
     void setScreenshotMode(bool v) { st_.screenshot_mode = v; }
     void setAutoScanUid(const std::string& uid) { st_.auto_scan_uid = uid; }
     void openCapture();
@@ -298,7 +301,6 @@ private:
     void renderImportResultModal();
     void renderConfirmModal();
     void renderCapture();
-    void renderCaptureResult(ImDrawList* dl, ImVec2 p, ImVec2 size);
 
     App& app_;
     HWND hwnd_ = nullptr;

@@ -198,6 +198,10 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         }
         return 0;
     }
+    if (msg == WM_CHAR && g_ui && g_ui->view() == View::Capture && !g_screenshotMode) {
+        g_ui->handleWedgeChar(static_cast<wchar_t>(wParam));
+        return 0;
+    }
     if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam)) return true;
     switch (msg) {
         case WM_SIZE:

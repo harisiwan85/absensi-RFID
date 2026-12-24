@@ -11,7 +11,7 @@ Aplikasi desktop **native C++** untuk absensi siswa dan guru menggunakan kartu R
 
 Aplikasi mendukung **dua mode penyimpanan**: **MySQL/MariaDB** untuk multi-user dan data besar, atau **Excel Workbook (`.xlsx`)** untuk penggunaan lokal tanpa server. Mode kiosk dapat langsung digunakan siswa/guru tanpa login admin, sementara panel admin tetap dilindungi password.
 
-![Kiosk Absensi](docs/screenshots/kiosk.png)
+![Dashboard](docs/screenshots/dashboard.png)
 
 ## Daftar Isi
 
@@ -41,7 +41,7 @@ Aplikasi mendukung **dua mode penyimpanan**: **MySQL/MariaDB** untuk multi-user 
 - **Data Siswa & Data Guru** — CRUD lengkap, foto profil, kartu RFID, pencarian, filter status/kelas, paginasi, import/export Excel (`.xlsx`) dan CSV.
 - **Rekap Absensi** — filter tanggal, tipe, status, pencarian; ringkasan hadir/terlambat/izin/sakit/alpa; absensi manual; catat pulang; edit/hapus; export Excel/CSV.
 - **Laporan** — analisis per periode, tren harian, rekap per kelas, rekap per tipe, sorotan siswa paling rajin/terlambat, export Excel/CSV.
-- **Kiosk RFID** — layar penuh dengan jam, status reader, foto besar + identitas + status + jam masuk/pulang, daftar absensi hari ini, statistik, simulasi tap kartu, dan panduan singkat.
+- **Kiosk RFID** — layar penuh dengan header sekolah, kartu profil siswa/guru, detail & status absensi, daftar **5 absen terakhir**, serta bar tanggal & jam. Pembacaan RFID berjalan otomatis tanpa form input dan tanpa panel simulasi/statistik.
 - **Pengaturan lengkap** — tema terang/gelap, 5 warna aksen, suara beep, panel log, mode layar penuh kiosk, mode awal kiosk, database Excel/MySQL + uji koneksi + migrasi data, aturan jam masuk/terlambat/jeda pulang, mode reader keyboard wedge/serial COM, identitas sekolah, akun admin, backup/restore Excel, hapus absensi, reset data demo, bersihkan log.
 - **Penyimpanan ganda** — Excel Workbook (`data/absensi.xlsx`) atau MySQL/MariaDB (`absensi_rfid_cpp`).
 - **Log aktivitas** — panel log di sisi kanan aplikasi dan file `data/app.log`.
@@ -117,7 +117,7 @@ flowchart TD
     D -->|false| F[Login Admin]
     F -->|login berhasil| E
     C -->|Panel Admin| D
-    C -->|Scan RFID / simulasi| G[App::scan]
+    C -->|Scan RFID / keyboard wedge| G[App::scan]
     G --> H{Storage aktif}
     H -->|MySQL| I[(MySQL: persons, attendance)]
     H -->|Excel| J[(data/absensi.xlsx)]
@@ -231,6 +231,7 @@ Variabel yang didukung: `ZIG`, `MYSQL_ROOT`, `MYSQL_INC`, `MYSQL_LIB`, `MYSQL_LI
 - **Panel Admin**: tombol di kanan atas kiosk.
   - Jika **Ingat saya** aktif → langsung masuk panel admin.
   - Jika tidak aktif → halaman login admin.
+- **Tanpa form input**: kiosk langsung siap membaca UID dari reader RFID (keyboard wedge maupun serial COM).
 - **Keluar / ESC**: keluar dari kiosk menuju halaman login.
 - **Toggle**: **Pengaturan → Tampilan → “Mulai aplikasi di mode kiosk (tanpa login admin)”**.
 - **CLI override**:
@@ -355,9 +356,8 @@ absensi_rfid.exe --export-examples
 - **Tap ganda** dalam 2 detik diabaikan.
 - **Kartu Nonaktif** ditolak dengan pesan peringatan.
 - **Reader RFID**:
-  - **USB Keyboard Wedge** (default) — reader USB bekerja tanpa konfigurasi; UID diketik lalu Enter.
+  - **USB Keyboard Wedge** (default) — reader USB bekerja tanpa konfigurasi. Kiosk menangkap karakter UID secara otomatis tanpa kolom input; UID diproses saat menerima Enter/Tab atau setelah jeda singkat jika reader tidak mengirim Enter.
   - **Serial COM** — pilih port dan baud rate (9600–115200) di **Pengaturan → Absensi**; jika gagal, aplikasi fallback ke keyboard wedge.
-- **Simulasi Tap Kartu** tersedia di panel kiri kiosk untuk pengujian tanpa perangkat reader.
 - **Suara beep** dapat diaktifkan/nonaktifkan di **Pengaturan → Tampilan**.
 
 ## Konfigurasi
@@ -411,7 +411,7 @@ Contoh:
 # Ambil screenshot dashboard 1366x768
 ./absensi_rfid.exe --screenshot dashboard-1366.png --view main --page dashboard --size 1366x768
 
-# Simulasi scan kartu di kiosk
+# Simulasi scan kartu untuk screenshot kiosk (bukan input reader asli)
 ./absensi_rfid.exe --screenshot kiosk-result.png --view capture --simulate-scan 1001000012
 ```
 
@@ -453,7 +453,7 @@ Selftest mencakup **88 pengujian backend**:
 | `libmysql.dll` / `libssl-3-x64.dll` tidak ditemukan | Pastikan ketiga DLL ada di folder yang sama dengan `absensi_rfid.exe`; jalankan `./build.sh` untuk menyalin ulang |
 | Ingin login admin saat aplikasi dibuka | Matikan toggle **Mulai aplikasi di mode kiosk** di **Pengaturan → Tampilan**, atau jalankan `absensi_rfid.exe --admin` |
 | Lupa password admin | Hapus `data/config.json` agar akun `admin` / `admin123` dibuat ulang; data di database tetap aman. Catat konfigurasi database sebelum menghapus |
-| Reader USB tidak terbaca | Pastikan reader dalam mode keyboard wedge dan fokus input UID di kiosk; coba ketik UID manual lalu Enter |
+| Reader USB tidak terbaca | Pastikan jendela kiosk aktif dan reader dalam mode keyboard wedge; UID akan terbaca otomatis tanpa form input |
 | Reader serial COM gagal | Cek port dan baud rate di **Pengaturan → Absensi**; aplikasi otomatis fallback ke keyboard wedge |
 | Layar kiosk tidak penuh | Aktifkan **Mode layar penuh untuk halaman kiosk absensi** di **Pengaturan → Tampilan** |
 | Ingin data bersih lagi | **Pengaturan → Data & Reset → Reset ke Data Demo** atau jalankan `absensi_rfid.exe --reset-demo` |
