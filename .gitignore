@@ -1,0 +1,15 @@
+build/
+*.o
+*.exe
+*.dll
+data/app.log
+data/config.json
+data/screenshots/
+data/uploads/
+data/exports/
+data/absensi.xlsx
+data/backups/
+
+*.pdb
+
+*.lib
